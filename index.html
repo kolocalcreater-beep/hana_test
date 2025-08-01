@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>청약 전략 추천 서비스 - AI 기반 맞춤 전략</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            word-break: keep-all;
+            word-wrap: break-word;
+        }
+
+        .hero .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            word-break: keep-all;
+        }
+
+        .hero .description {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            word-break: keep-all;
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .visual-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .visual-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .visual-text {
+            font-size: 0.9rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .visual-item:nth-child(2) .visual-icon {
+            animation-delay: 0.5s;
+        }
+
+        .visual-item:nth-child(3) .visual-icon {
+            animation-delay: 1s;
+        }
+
+        /* Problem Section */
+        .problem {
+            background: white;
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+
+        .problem-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .problem-text {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-text {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Features Section */
+        .features {
+            background: #f8f9fa;
+            padding: 80px 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .feature-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background: white;
+            padding: 80px 0;
+        }
+
+        .testimonial {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        /* CTA Section */
+        .cta {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px 0;
+            text-align: center;
+            color: white;
+        }
+
+        .cta h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta .description {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .benefit-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Form */
+        .form-container {
+            max-width: 500px;
+            margin: 3rem auto 0;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #fff;
+            color: #667eea;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .privacy-note {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8rem;
+                line-height: 1.4;
+                padding: 0 10px;
+            }
+
+            .hero .subtitle {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .hero .description {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .hero-visual {
+                gap: 1rem;
+                margin: 1.5rem 0;
+            }
+
+            .visual-icon {
+                font-size: 2.5rem;
+            }
+
+            .visual-text {
+                font-size: 0.8rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Progress Bar Animation */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            animation: progress 2s ease-out;
+        }
+
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Card Hover Effects */
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">청약AI</div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section (A: Attention) -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="fade-in-up">🏠 "청약, 떨어지기만 하고…<br>왜 되는 사람만 될까?"</h1>
+            <p class="subtitle fade-in-up">🎯 당신의 가점, 어디까지 가능한지<br>AI가 계산해드립니다.</p>
+            <p class="description fade-in-up">
+                수많은 정보 속에서 <strong>당신만을 위한 청약 전략</strong>,<br>
+                지금부터 시작해보세요.
+            </p>
+            
+            <div class="hero-visual fade-in-up">
+                <div class="visual-item">
+                    <div class="visual-icon">🎯</div>
+                    <div class="visual-text">맞춤 전략</div>
+                </div>
+                <div class="visual-item">
+                    <div class="visual-icon">📊</div>
+                    <div class="visual-text">AI 분석</div>
+                </div>
+                <div class="visual-item">
+                    <div class="visual-icon">🏠</div>
+                    <div class="visual-text">청약 성공</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section (I: Interest) -->
+    <section class="problem">
+        <div class="container">
+            <h2 class="section-title">😰 문제 공감</h2>
+            <div class="problem-content">
+                <p class="problem-text">
+                    📉 청약 가점은 알고 있지만,<br>
+                    💭 "어디에 넣어야 할지" 막막하지 않으셨나요?
+                </p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">62%</div>
+                        <div class="stat-text">청약 전략 수립법을 모른다</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">40%+</div>
+                        <div class="stat-text">3번 이상 청약 낙첨 경험</div>
+                    </div>
+                </div>
+
+                <p class="problem-text">
+                    📌 정보는 넘치지만,<br>
+                    <strong>내 상황에 맞춘 전략</strong>은 찾기 어렵습니다.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (D: Desire) -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">📊 나만의 청약 전략, 이렇게 달라집니다</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3 class="feature-title">가점 자동 계산기</h3>
+                    <p class="feature-desc">복잡한 항목 없이 내 가점을 빠르게 계산</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🧭</div>
+                    <h3 class="feature-title">전략 추천 카드</h3>
+                    <p class="feature-desc">내 점수에 맞는 지역·유형·청약제도 추천</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3 class="feature-title">당첨 확률 시뮬레이터</h3>
+                    <p class="feature-desc">나와 비슷한 조건의 당첨 사례로 확률 예측</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">실패자 재도전 유형</h3>
+                    <p class="feature-desc">실패 경험 기반의 맞춤 전략 가이드</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <p style="text-align: center; margin-top: 2rem; font-weight: 600; color: #667eea;">
+                ✅ <strong>단순 정보 제공이 아닌, 당신을 위한 전략 설계 도구입니다.</strong>
+            </p>
+        </div>
+    </section>
+
+    <!-- Testimonials Section (D: Desire) -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="section-title">💡 이렇게 변화했습니다</h2>
+            
+            <div class="testimonial">
+                <p class="testimonial-text">
+                    🗣️ "세 번 떨어지고 포기하려던 참이었는데,<br>
+                    이 전략 추천 덕분에 확신이 생겼어요!"
+                </p>
+                <p class="testimonial-author">– 신혼부부 A씨</p>
+            </div>
+
+            <div class="testimonial">
+                <p class="testimonial-text">
+                    🗣️ "막연한 가점 점수만 보다가,<br>
+                    어디에 넣어야 할지를 딱 보여줘서 너무 편했어요."
+                </p>
+                <p class="testimonial-author">– 직장인 B씨</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section (A: Action) -->
+    <section class="cta">
+        <div class="container">
+            <h2>🔔 지금 사전 등록하고,<br>내 점수 기반 청약 전략 카드를 무료로 받아보세요!</h2>
+            
+            <p class="description">
+                📨 이메일만 입력하면<br>
+                📈 내 가점 분석 리포트 + 청약 전략을 가장 먼저 받게 됩니다.
+            </p>
+
+            <div class="benefits">
+                <div class="benefit-item">
+                    🎁 선착순 신청자 한정 혜택
+                </div>
+                <div class="benefit-item">
+                    📊 맞춤형 가점 분석
+                </div>
+                <div class="benefit-item">
+                    🎯 최적 청약 전략 추천
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form action="https://formspree.io/f/xldllknp" method="POST">
+                    <div class="form-group">
+                        <input 
+                            type="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="이메일 주소를 입력해주세요"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        👉 지금 사전 등록하기
+                    </button>
+                </form>
+                <p class="privacy-note">🔒 개인정보는 안전하게 보호됩니다</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 청약AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in-up');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Form submission handling
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const email = this.querySelector('input[type="email"]').value;
+            if (!email) {
+                e.preventDefault();
+                alert('이메일 주소를 입력해주세요.');
+                return;
+            }
+            
+            // Show success message
+            setTimeout(() => {
+                alert('사전 등록이 완료되었습니다! 곧 연락드리겠습니다.');
+            }, 1000);
+        });
+    </script>
+</body>
+</html> 
